@@ -88,24 +88,24 @@ var (
 )
 
 // DefaultModel is the key of the model selected for newly created documents.
-const DefaultModel = "claude-sonnet-5-5"
+const DefaultModel = "claude-sonnet-5-6"
 
 // models is the fixed, cross-provider list. IDs are provider-native model names.
 // Edit here to add/remove a model; Provider must be one clientFor understands.
 var models = []Model{
 	{ID: "claude-haiku-5-5", Label: "Claude Haiku 5.5", Provider: "anthropic", ToolCaching: true},
-	{ID: "claude-sonnet-5-5", Label: "Claude Sonnet 5.5", Provider: "anthropic", ProviderOptions: anthropicThinking, ToolCaching: true},
-	{ID: "claude-opus-5-5", Label: "Claude Opus 5.5", Provider: "anthropic", ProviderOptions: anthropicThinking, ToolCaching: true},
+	{ID: "claude-sonnet-5-6", Label: "Claude Sonnet 5.6", Provider: "anthropic", ProviderOptions: anthropicThinking, ToolCaching: true},
+	{ID: "claude-opus-5-6", Label: "Claude Opus 5.6", Provider: "anthropic", ProviderOptions: anthropicThinking, ToolCaching: true},
 	{ID: "claude-fable-5-2", Label: "Claude Fable 5.2", Provider: "anthropic", ProviderOptions: anthropicThinking, ToolCaching: true},
 	{ID: "gpt-6-luna", Label: "GPT-6 Luna", Provider: "openai", ProviderOptions: map[string]any{"reasoning_effort": "low"}, Hidden: true},
 	{ID: "gpt-6.1-terra", Label: "GPT-6.1 Terra", Provider: "openai", ProviderOptions: openaiReasoning, Hidden: true},
 	{ID: "gpt-6.2-sol", Label: "GPT-6.2 Sol", Provider: "openai", ProviderOptions: openaiReasoning},
-	{ID: "gpt-6-2-astra", Label: "GPT-6.2 Astra", Provider: "openai", ProviderOptions: openaiReasoning},
+	{ID: "gpt-6.3-astra", Label: "GPT-6.3 Astra", Provider: "openai", ProviderOptions: openaiReasoning},
 	{ID: "gemini-3.5-flash-lite", Label: "Gemini 3.5 Flash Lite", Provider: "google", Hidden: true},
 	{ID: "gemini-3.8-flash", Label: "Gemini 3.8 Flash", Provider: "google", Hidden: true},
 	{ID: "gemini-3.1-pro-preview", Label: "Gemini 3.1 Pro", Provider: "google", Hidden: true},
 	{ID: "gemini-4-argon", Label: "Gemini 4 Argon", Provider: "google", Hidden: true},
-	{ID: "z-ai/glm-5.3", Label: "GLM 5.3", Provider: "openrouter"},
+	{ID: "z-ai/glm-5.4", Label: "GLM 5.4", Provider: "openrouter"},
 	{ID: "x-ai/grok-4.7", Label: "Grok 4.7", Provider: "openrouter"},
 	{ID: "moonshotai/kimi-k3.1-pro", Label: "Kimi K3.1 Pro", Provider: "openrouter"},
 	{ID: "deepseek-flash", Label: "DeepSeek Flash", Provider: "deepseek"},
