@@ -14,7 +14,7 @@ Here is the material you are working with:
 {{{outline}}}
 </outline>
 
-Your task is to revise and expand this draft outline for a one-scene, three-act short story, making it more detailed and better organized. The whole story takes place in a single scene: one location, one continuous stretch of time, so every beat has to be reachable without cutting away.
+Your task is to revise and expand this draft outline for a one-scene, {{act_count}}-act short story, making it more detailed and better organized. The whole story takes place in a single scene: one location, one continuous stretch of time, so every beat has to be reachable without cutting away.
 
 Work through the following steps in order.
 
@@ -28,16 +28,12 @@ Present this analysis inside <revise-outline-analysis> tags.
 
 Step 2 — Revised outline. Expand the draft into the story beats below, in this order:
 1. Inciting incident — the event that sets the scene in motion
-2. Rising action 1 — first development and escalation
-3. Climax 1 — the first peak of tension
-4. Falling action 1 — de-escalation after the first climax
-5. Rising action 2 — second development and escalation
-6. Climax 2 — the second peak of tension
-7. Falling action 2 — de-escalation after the second climax
-8. Rising action 3 — third development and escalation
-9. Climax 3 — the third peak of tension
-10. Falling action 3 — de-escalation after the third climax
-11. Resolution — how the scene closes
+{{#acts}}
+{{rising}}. Rising action{{suffix}} — {{#ordinal}}{{ordinal}} {{/ordinal}}development and escalation
+{{climax}}. Climax{{suffix}} — the {{#ordinal}}{{ordinal}} {{/ordinal}}peak of tension
+{{falling}}. Falling action{{suffix}} — de-escalation {{#ordinal}}after the {{ordinal}} climax{{/ordinal}}{{^ordinal}}and aftermath{{/ordinal}}
+{{/acts}}
+{{resolution}}. Resolution — how the scene closes
 
 Expand each beat into nested markdown bullets: a main plot point, its subpoints, and further detail beneath those. Stay true to the writing prompt, keep the story logically consistent, and follow the draft's shape where it works while adapting it where that improves the flow.
 
@@ -60,33 +56,17 @@ Format your response like this:
 - Next main plot point
   [and so on...]
 
-**Rising action 1:**
+{{#acts}}
+**Rising action{{suffix}}:**
   [...]
 
-**Climax 1:**
+**Climax{{suffix}}:**
   [...]
 
-**Falling action 1:**
+**Falling action{{suffix}}:**
   [...]
 
-**Rising action 2:**
-  [...]
-
-**Climax 2:**
-  [...]
-
-**Falling action 2:**
-  [...]
-
-**Rising action 3:**
-  [...]
-
-**Climax 3:**
-  [...]
-
-**Falling action 3:**
-  [...]
-
+{{/acts}}
 **Resolution:**
   [...]
 </revised_outline>

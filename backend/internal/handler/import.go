@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"maps"
 
 	"github.com/farrellm/nisaba/internal/llm"
 	"github.com/farrellm/nisaba/internal/mode"
@@ -31,46 +32,64 @@ const fallbackMode = "generic"
 // checks the registry first. Anything neither in the registry nor here falls back to
 // `generic` (see resolveLegacyMode). Charlotte's vocabulary is larger and messier than
 // Anansi's, so most of these entries come from Charlotte data.
-var legacyModeMap = map[string]string{
+var legacyModeMap = map[string]legacyMode{
 	// stories / continuations
-	"story-full":     "story",
-	"story-opus":     "story",
-	"story-start":    "story",
-	"story-next":     "story-sequel",
-	"continue-opus":  "story-sequel",
-	"contiunue-opus": "story-sequel", // legacy typo, seen in the data
-	"rewrite":        "story-revise",
-	"editor-agent":   "story-edit",
+	"story-full":     {name: "story"},
+	"story-opus":     {name: "story"},
+	"story-start":    {name: "story"},
+	"story-next":     {name: "story-sequel"},
+	"continue-opus":  {name: "story-sequel"},
+	"contiunue-opus": {name: "story-sequel"}, // legacy typo, seen in the data
+	"rewrite":        {name: "story-revise"},
+	"editor-agent":   {name: "story-edit"},
 	// brainstorming
-	"brainstorm":              "brainstorm-1",
-	"brainstorm-story":        "brainstorm-1",
-	"brainstorm-c":            "brainstorm-creative-2",
-	"brainstorm-thinking":     "brainstorm-tools-1",
-	"brainstorm-thinking-1":   "brainstorm-tools-1",
-	"brainstorm-thinking-2":   "brainstorm-tools-2",
-	"brainstorm-c-thinking-1": "brainstorm-tools-1",
+	"brainstorm-1":            {"brainstorm", "1"},
+	"brainstorm-2":            {"brainstorm", "2"},
+	"brainstorm-story":        {"brainstorm", "1"},
+	"brainstorm-c":            {"brainstorm-creative", "2"},
+	"brainstorm-creative-2":   {"brainstorm-creative", "2"},
+	"brainstorm-thinking":     {"brainstorm-tools", "1"},
+	"brainstorm-thinking-1":   {"brainstorm-tools", "1"},
+	"brainstorm-thinking-2":   {"brainstorm-tools", "2"},
+	"brainstorm-c-thinking-1": {"brainstorm-tools", "1"},
+	"brainstorm-tools-1":      {"brainstorm-tools", "1"},
+	"brainstorm-tools-2":      {"brainstorm-tools", "2"},
+	"brainstorm-tools-3":      {"brainstorm-tools", "3"},
 	// outlines
-	"revise-outline":            "revise-outline-1",
-	"revise-outline-1-thinking": "revise-outline-1",
-	"revise-outline-2-thinking": "revise-outline-2",
+	"revise-outline-1":          {"revise-outline", "1"},
+	"revise-outline-2":          {"revise-outline", "2"},
+	"revise-outline-3":          {"revise-outline", "3"},
+	"revise-outline-1-thinking": {"revise-outline", "1"},
+	"revise-outline-2-thinking": {"revise-outline", "2"},
 	// authors
-	"authors-thinking": "authors",
+	"authors-thinking": {name: "authors"},
 }
 
-// resolveLegacyMode maps a legacy block mode name onto a current registry mode name.
-// It prefers the name itself when the registry already has it, then a legacyModeMap
-// translation (when the target is a real registry mode), and otherwise falls back to
-// `generic` — so every legacy block imports as a usable mode.
-func resolveLegacyMode(name string) string {
-	if _, ok := mode.Get(name); ok {
-		return name
+// legacyMode is a registry mode name plus, for modes that take one, the climax
+// count the legacy name implied.
+type legacyMode struct {
+	name     string
+	climaxes string // "" when the mode has no climax count
+}
+
+// resolveLegacyMode maps a legacy block mode name onto a current registry mode.
+// It prefers the name itself when the registry already has it (with a single
+// climax, where the mode takes a count), then a legacyModeMap translation (when
+// the target is a real registry mode), and otherwise falls back to `generic` —
+// so every legacy block imports as a usable mode.
+func resolveLegacyMode(name string) legacyMode {
+	if m, ok := mode.Get(name); ok {
+		if m.MaxClimaxes > 0 {
+			return legacyMode{name, "1"}
+		}
+		return legacyMode{name: name}
 	}
 	if mapped, ok := legacyModeMap[name]; ok {
-		if _, ok := mode.Get(mapped); ok {
+		if _, ok := mode.Get(mapped.name); ok {
 			return mapped
 		}
 	}
-	return fallbackMode
+	return legacyMode{name: fallbackMode}
 }
 
 // importLegacyDocument recreates a legacy (Anansi/Charlotte) document aggregate as a
@@ -101,16 +120,22 @@ func importLegacyDocument(ctx context.Context, st ImportStore, userID int64, src
 	}
 
 	for i, b := range src.Blocks {
+		resolved := resolveLegacyMode(b.Mode)
 		block, err := st.CreateBlock(ctx, model.Block{
 			DocumentID: doc.ID,
-			Mode:       resolveLegacyMode(b.Mode),
+			Mode:       resolved.name,
 			Position:   i,
 		})
 		if err != nil {
 			return model.Document{}, err
 		}
-		if len(b.Attributes) > 0 {
-			if err := st.ReplaceBlockAttributes(ctx, block.ID, b.Attributes); err != nil {
+		attrs := make(map[string]string, len(b.Attributes)+1)
+		maps.Copy(attrs, b.Attributes)
+		if resolved.climaxes != "" {
+			attrs[mode.ClimaxesKey] = resolved.climaxes
+		}
+		if len(attrs) > 0 {
+			if err := st.ReplaceBlockAttributes(ctx, block.ID, attrs); err != nil {
 				return model.Document{}, err
 			}
 		}

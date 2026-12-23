@@ -59,6 +59,7 @@ export interface Mode {
   label: string
   keys: string[]
   output: string
+  maxClimaxes: number // 0 when the mode has no climax count
 }
 
 // LLMModel mirrors llm.Model as returned by /api/models — one selectable model

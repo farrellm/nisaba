@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"sync"
 	"time"
 
@@ -79,12 +80,14 @@ func findBlock(w http.ResponseWriter, r *http.Request, doc model.Document) (mode
 }
 
 type newBlock struct {
-	Mode string `json:"mode"`
+	Mode     string `json:"mode"`
+	Climaxes *int   `json:"climaxes"` // optional; only for modes with MaxClimaxes > 0
 }
 
 // CreateBlock appends a block to a document. The new block's attributes are
 // seeded from the document's attributes for the chosen mode's keys (empty
-// string where the document has no value).
+// string where the document has no value). For modes with a climax count, the
+// body's climaxes wins over the document's, defaulting to 1.
 func CreateBlock(st BlockStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		doc, ok := ownedDocument(w, r, st)
@@ -102,6 +105,10 @@ func CreateBlock(st BlockStore) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "Unknown mode")
 			return
 		}
+		if body.Climaxes != nil && !m.ValidClimaxes(strconv.Itoa(*body.Climaxes)) {
+			writeError(w, http.StatusBadRequest, "Invalid number of climaxes for this mode")
+			return
+		}
 
 		block, err := st.CreateBlock(r.Context(), model.Block{
 			DocumentID: doc.ID,
@@ -116,6 +123,13 @@ func CreateBlock(st BlockStore) http.HandlerFunc {
 		attrs := make(map[string]string, len(m.Keys))
 		for _, key := range m.Keys {
 			attrs[key] = doc.Attributes[key] // "" when absent
+		}
+		if m.MaxClimaxes > 0 {
+			count := doc.Attributes[mode.ClimaxesKey]
+			if body.Climaxes != nil {
+				count = strconv.Itoa(*body.Climaxes)
+			}
+			attrs[mode.ClimaxesKey] = m.Climaxes(count)
 		}
 		if err := st.ReplaceBlockAttributes(r.Context(), block.ID, attrs); err != nil {
 			internalError(w, r, "Could not create block", err)

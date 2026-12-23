@@ -79,14 +79,16 @@ func TestTemplatesDoNotEscapeAttributes(t *testing.T) {
 	for _, m := range All() {
 		attrs := map[string]string{}
 		for _, k := range m.Keys {
-			attrs[k] = sentinel(k)
+			if k != ClimaxesKey { // a validated count, never interpolated
+				attrs[k] = sentinel(k)
+			}
 		}
-		out, err := mustache.Render(m.Template, attrs)
+		out, err := mustache.Render(m.Template, m.RenderData(attrs))
 		if err != nil {
 			t.Errorf("%s: render: %v", m.Name, err)
 			continue
 		}
-		for _, k := range m.Keys {
+		for k := range attrs {
 			if !strings.Contains(out, sentinel(k)) {
 				t.Errorf("%s: key %q was escaped — use {{{%s}}} rather than {{%s}}",
 					m.Name, k, k, k)

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -12,6 +13,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useAsyncAction } from '../lib/useAsyncAction'
+import { climaxesOrDefault } from '../lib/climaxes'
+import ClimaxesField from './ClimaxesField'
 import SubmitButton from './SubmitButton'
 import type { Block, Mode } from '../api/types'
 import { fonts } from '../theme'
@@ -19,19 +22,36 @@ import { fonts } from '../theme'
 interface AddBlockDialogProps {
   open: boolean
   modes: Mode[]
+  documentClimaxes: string | undefined
   onClose: () => void
-  onCreate: (mode: string) => Promise<Block>
+  onCreate: (mode: string, climaxes?: number) => Promise<Block>
 }
 
-// AddBlockDialog lets the user pick a mode and append a block. The block's
+// AddBlockDialog lets the user pick a mode (and its climax count, where the mode
+// takes one, preset from the document) and append a block. The block's
 // fields are seeded server-side from the document's attributes.
-export default function AddBlockDialog({ open, modes, onClose, onCreate }: AddBlockDialogProps) {
+export default function AddBlockDialog({
+  open,
+  modes,
+  documentClimaxes,
+  onClose,
+  onCreate,
+}: AddBlockDialogProps) {
   const [selected, setSelected] = useState('')
+  // The user's pick this time the dialog is open; null follows the document.
+  const [pickedClimaxes, setPickedClimaxes] = useState<string | null>(null)
   const { busy: submitting, error, setError, run } = useAsyncAction()
 
   useEffect(() => {
     if (open && !selected && modes[0]) setSelected(modes[0].name)
   }, [open, selected, modes])
+
+  useEffect(() => {
+    if (open) setPickedClimaxes(null)
+  }, [open])
+
+  const maxClimaxes = modes.find((m) => m.name === selected)?.maxClimaxes ?? 0
+  const climaxes = climaxesOrDefault(pickedClimaxes ?? documentClimaxes, maxClimaxes)
 
   function handleClose() {
     if (submitting) return
@@ -42,7 +62,7 @@ export default function AddBlockDialog({ open, modes, onClose, onCreate }: AddBl
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     run(async () => {
-      await onCreate(selected)
+      await onCreate(selected, maxClimaxes > 0 ? Number(climaxes) : undefined)
       onClose()
     })
   }
@@ -94,6 +114,12 @@ export default function AddBlockDialog({ open, modes, onClose, onCreate }: AddBl
           ))}
         </RadioGroup>
       </DialogContent>
+      {/* Outside the scrolling content, so it stays visible below the mode list. */}
+      {maxClimaxes > 0 && (
+        <Box sx={{ px: 3, pt: 2 }}>
+          <ClimaxesField value={climaxes} max={maxClimaxes} onChange={setPickedClimaxes} />
+        </Box>
+      )}
       <DialogActions>
         <Button onClick={handleClose} disabled={submitting} sx={{ color: 'text.secondary' }}>
           Cancel

@@ -17,6 +17,7 @@ import { useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import { errorMessage } from '../lib/errors'
 import { EMPTY_ATTRIBUTES, type Block, type DocumentDetail, type Mode } from '../api/types'
+import { CLIMAXES_KEY } from '../lib/climaxes'
 import Masthead from '../components/Masthead'
 import AddBlockDialog from '../components/AddBlockDialog'
 import EditLabelsDialog from '../components/EditLabelsDialog'
@@ -107,8 +108,8 @@ export default function DocumentPage() {
   }, [id])
 
   const createBlock = useCallback(
-    async (mode: string): Promise<Block> => {
-      const block = await api.post<Block>(`/api/documents/${id}/blocks`, { mode })
+    async (mode: string, climaxes?: number): Promise<Block> => {
+      const block = await api.post<Block>(`/api/documents/${id}/blocks`, { mode, climaxes })
       setDoc((d) => (d ? { ...d, blocks: [...(d.blocks ?? []), block] } : d))
       return block
     },
@@ -258,6 +259,7 @@ export default function DocumentPage() {
       <AddBlockDialog
         open={dialogOpen}
         modes={modes}
+        documentClimaxes={doc?.attributes?.[CLIMAXES_KEY]}
         onClose={() => setDialogOpen(false)}
         onCreate={createBlock}
       />

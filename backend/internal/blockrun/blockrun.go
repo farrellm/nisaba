@@ -133,7 +133,8 @@ type Run struct {
 // MergedAttrs builds the block's attribute map for the mode's fixed key set,
 // taking each key from edits when present and otherwise from the block's
 // existing value. Keys outside the mode's key set are dropped, so the result
-// always matches the mode.
+// always matches the mode. An invalid climax count falls back to the block's
+// saved one, then to 1.
 func MergedAttrs(block model.Block, m mode.Mode, edits map[string]string) map[string]string {
 	attrs := make(map[string]string, len(m.Keys))
 	for _, key := range m.Keys {
@@ -142,6 +143,9 @@ func MergedAttrs(block model.Block, m mode.Mode, edits map[string]string) map[st
 		} else {
 			attrs[key] = block.Attributes[key]
 		}
+	}
+	if m.MaxClimaxes > 0 {
+		attrs[mode.ClimaxesKey] = m.Climaxes(attrs[mode.ClimaxesKey], block.Attributes[mode.ClimaxesKey])
 	}
 	return attrs
 }
@@ -185,7 +189,7 @@ func (s *Service) Prepare(ctx context.Context, doc model.Document, block model.B
 		username = u.Username
 	}
 
-	prompt, err := mustache.Render(s.templates.ModeTemplate(username, m), attrs)
+	prompt, err := mustache.Render(s.templates.ModeTemplate(username, m), m.RenderData(attrs))
 	if err != nil {
 		slog.Error("run failed: render prompt",
 			"err", err, "user", username, "doc", doc.ID, "block", block.ID, "mode", block.Mode)

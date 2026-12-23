@@ -6,7 +6,7 @@ Here is the writing prompt you are working with:
 {{{prompt}}}
 </writing_prompt>
 
-Your task is to develop a detailed outline for a one-scene, one-act short story based on this prompt. The whole story takes place in a single scene: one location, one continuous stretch of time.
+Your task is to develop a detailed outline for a one-scene, {{act_count}}-act short story based on this prompt. The whole story takes place in a single scene: one location, one continuous stretch of time.
 
 Work through the following steps in order.
 
@@ -18,7 +18,11 @@ Step 1 — Analysis. Study the writing prompt and work out:
 
 Present this analysis inside <brainstorm-1-analysis> tags.
 
-Step 2 — Scenarios. Develop 3 to 5 candidate scenarios suggested by the prompt. For each, give its setting, its central conflict, and the dynamic between its characters. Then choose one and say why it is the strongest.
+Step 2 — Scenarios. Work through this creativity protocol to arrive at the scenario the story will use:
+a. Name what makes this prompt unique or challenging.
+b. Generate four completely different approaches to it, labelled A through D.
+c. Cross-pollinate: combine A+B, A+C, A+D, B+C, B+D, and C+D, and describe what each pairing produces.
+d. Take the most unconventional result and make it twice as bold. That is the scenario the story will use.
 
 Present this work inside <brainstorm-2-scenarios> tags.
 
@@ -44,10 +48,12 @@ Present the character sketches inside <characters> tags.
 
 Step 5 — Outline. Develop the story beats below, in this order:
 1. Inciting incident — the event that sets the scene in motion
-2. Rising action — development and escalation
-3. Climax — the peak of tension
-4. Falling action — de-escalation and aftermath
-5. Resolution — how the scene closes
+{{#acts}}
+{{rising}}. Rising action{{suffix}} — {{#ordinal}}{{ordinal}} {{/ordinal}}development and escalation
+{{climax}}. Climax{{suffix}} — the {{#ordinal}}{{ordinal}} {{/ordinal}}peak of tension
+{{falling}}. Falling action{{suffix}} — de-escalation {{#ordinal}}after the {{ordinal}} climax{{/ordinal}}{{^ordinal}}and aftermath{{/ordinal}}
+{{/acts}}
+{{resolution}}. Resolution — how the scene closes
 
 Describe each beat and explain how it contributes to the overall narrative.
 
@@ -62,7 +68,7 @@ Format your response like this:
 </brainstorm-1-analysis>
 
 <brainstorm-2-scenarios>
-[3-5 candidate scenarios, each with its setting, conflict, and character dynamics; then the one you chose and why]
+[What makes this prompt unique; approaches A-D; the six cross-pollinated pairings; the most unconventional result, made twice as bold]
 </brainstorm-2-scenarios>
 
 <brainstorm-3-names>
@@ -97,15 +103,17 @@ Format your response like this:
 Inciting incident:
 [Description and its contribution to the overall narrative]
 
-Rising action:
+{{#acts}}
+Rising action{{suffix}}:
 [Description and its contribution to the overall narrative]
 
-Climax:
+Climax{{suffix}}:
 [Description and its contribution to the overall narrative]
 
-Falling action:
+Falling action{{suffix}}:
 [Description and its contribution to the overall narrative]
 
+{{/acts}}
 Resolution:
 [Description and its contribution to the overall narrative]
 </outline>

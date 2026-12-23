@@ -21,6 +21,10 @@ type Mode struct {
 	Template string     `json:"-"`      // mustache prompt; server-side only
 	Tools    []llm.Tool `json:"-"`      // tool functions attached to the LLM call; server-side only
 
+	// MaxClimaxes is the largest climax count the mode's template supports; 0
+	// means the mode has no such setting. When set, Keys includes ClimaxesKey.
+	MaxClimaxes int `json:"maxClimaxes"`
+
 	// Renames maps a produced top-level tag name to the document attribute key it
 	// should populate, so a mode's output chains into the next mode's input
 	// (e.g. "revised_outline" -> "outline"). Server-side only.
@@ -33,35 +37,20 @@ var systemTmpl string
 //go:embed templates/generic.mustache
 var genericTmpl string
 
-//go:embed templates/brainstorm-1.mustache
-var brainstorm1Tmpl string
+//go:embed templates/brainstorm.mustache
+var brainstormTmpl string
 
-//go:embed templates/brainstorm-2.mustache
-var brainstorm2Tmpl string
+//go:embed templates/brainstorm-creative.mustache
+var brainstormCreativeTmpl string
 
-//go:embed templates/brainstorm-creative-2.mustache
-var brainstormCreative2Tmpl string
-
-//go:embed templates/brainstorm-tools-1.mustache
-var brainstormTools1Tmpl string
-
-//go:embed templates/brainstorm-tools-2.mustache
-var brainstormTools2Tmpl string
-
-//go:embed templates/brainstorm-tools-3.mustache
-var brainstormTools3Tmpl string
+//go:embed templates/brainstorm-tools.mustache
+var brainstormToolsTmpl string
 
 //go:embed templates/authors.mustache
 var authorsTmpl string
 
-//go:embed templates/revise-outline-1.mustache
-var reviseOutline1Tmpl string
-
-//go:embed templates/revise-outline-2.mustache
-var reviseOutline2Tmpl string
-
-//go:embed templates/revise-outline-3.mustache
-var reviseOutline3Tmpl string
+//go:embed templates/revise-outline.mustache
+var reviseOutlineTmpl string
 
 //go:embed templates/scp-outline.mustache
 var scpOutlineTmpl string
@@ -83,15 +72,10 @@ var storyReviseTmpl string
 // back into document attributes — so downstream modes consume them via Keys and
 // Output stays empty.
 var modes = []Mode{
-	{Name: "brainstorm-1", Label: "Brainstorm (one-act)", Keys: []string{"prompt"}, Template: brainstorm1Tmpl},
-	{Name: "brainstorm-2", Label: "Brainstorm (two-act)", Keys: []string{"prompt"}, Template: brainstorm2Tmpl},
-	{Name: "brainstorm-creative-2", Label: "Brainstorm (creative, two-act)", Keys: []string{"prompt"}, Template: brainstormCreative2Tmpl},
-	{Name: "brainstorm-tools-1", Label: "Brainstorm (tools, one-act)", Keys: []string{"prompt"}, Template: brainstormTools1Tmpl, Tools: []llm.Tool{llm.GenerateNameTool}},
-	{Name: "brainstorm-tools-2", Label: "Brainstorm (tools, two-act)", Keys: []string{"prompt"}, Template: brainstormTools2Tmpl, Tools: []llm.Tool{llm.GenerateNameTool}},
-	{Name: "brainstorm-tools-3", Label: "Brainstorm (tools, three-act)", Keys: []string{"prompt"}, Template: brainstormTools3Tmpl, Tools: []llm.Tool{llm.GenerateNameTool}},
-	{Name: "revise-outline-1", Label: "Revise outline (one-act)", Keys: []string{"prompt", "characters", "outline"}, Template: reviseOutline1Tmpl, Renames: map[string]string{"revised_outline": "outline"}},
-	{Name: "revise-outline-2", Label: "Revise outline (two-act)", Keys: []string{"prompt", "characters", "outline"}, Template: reviseOutline2Tmpl, Renames: map[string]string{"revised_outline": "outline"}},
-	{Name: "revise-outline-3", Label: "Revise outline (three-act)", Keys: []string{"prompt", "characters", "outline"}, Template: reviseOutline3Tmpl, Renames: map[string]string{"revised_outline": "outline"}},
+	{Name: "brainstorm", Label: "Brainstorm", Keys: []string{"prompt", ClimaxesKey}, MaxClimaxes: 3, Template: brainstormTmpl},
+	{Name: "brainstorm-creative", Label: "Brainstorm (creative)", Keys: []string{"prompt", ClimaxesKey}, MaxClimaxes: 3, Template: brainstormCreativeTmpl},
+	{Name: "brainstorm-tools", Label: "Brainstorm (tools)", Keys: []string{"prompt", ClimaxesKey}, MaxClimaxes: 3, Template: brainstormToolsTmpl, Tools: []llm.Tool{llm.GenerateNameTool}},
+	{Name: "revise-outline", Label: "Revise outline", Keys: []string{"prompt", "characters", "outline", ClimaxesKey}, MaxClimaxes: 3, Template: reviseOutlineTmpl, Renames: map[string]string{"revised_outline": "outline"}},
 	{Name: "authors", Label: "Suggest authors", Keys: []string{"outline", "characters"}, Template: authorsTmpl},
 	{Name: "story", Label: "Story", Keys: []string{"characters", "author", "outline"}, Template: storyTmpl},
 	{Name: "story-sequel", Label: "Sequel", Keys: []string{"story", "characters", "author", "style_analysis", "sequel_outline"}, Template: storySequelTmpl},

@@ -14,6 +14,7 @@ import type { DeltaKind } from '../api/client'
 import { errorMessage } from '../lib/errors'
 import { useAuth } from '../auth/AuthContext'
 import AuthorField from './AuthorField'
+import ClimaxesField from './ClimaxesField'
 import CollapsibleValueField from './CollapsibleValueField'
 import ResponseView from './ResponseView'
 import StatusLine from './StatusLine'
@@ -27,6 +28,7 @@ import {
   loadRunEntry,
   type RunEntry,
 } from '../lib/runState'
+import { CLIMAXES_KEY, climaxesOrDefault } from '../lib/climaxes'
 import { fonts } from '../theme'
 import { leaderSx, summarySx } from '../lib/styles'
 import { addToSet, setInSet, toggleSet } from '../lib/sets'
@@ -68,6 +70,8 @@ const BlockCard = memo(function BlockCard({
     for (const key of keys) seed[key] = block.attributes[key] ?? ''
     return seed
   })
+  const maxClimaxes = mode?.maxClimaxes ?? 0
+  const climaxes = climaxesOrDefault(values[CLIMAXES_KEY], maxClimaxes)
   const { user } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -381,6 +385,7 @@ const BlockCard = memo(function BlockCard({
             sx={{ fontFamily: fonts.mono, color: 'primary.main', whiteSpace: 'nowrap' }}
           >
             {mode?.label ?? block.mode}
+            {maxClimaxes > 0 && ` · ${climaxes} ${climaxes === '1' ? 'climax' : 'climaxes'}`}
           </Typography>
           <Box sx={leaderSx} />
           <Tooltip title={deleting ? '' : armed ? 'Click again to confirm' : 'Delete block'}>
@@ -420,6 +425,12 @@ const BlockCard = memo(function BlockCard({
               key === 'author' ? (
                 <AuthorField
                   value={value}
+                  onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))}
+                />
+              ) : key === CLIMAXES_KEY && maxClimaxes > 0 ? (
+                <ClimaxesField
+                  value={value}
+                  max={maxClimaxes}
                   onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))}
                 />
               ) : (

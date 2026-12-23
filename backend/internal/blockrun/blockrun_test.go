@@ -444,3 +444,41 @@ func TestExecuteNotifies(t *testing.T) {
 		})
 	}
 }
+
+func TestMergedAttrsClimaxes(t *testing.T) {
+	m, ok := mode.Get("brainstorm")
+	if !ok {
+		t.Fatal("brainstorm mode missing")
+	}
+	cases := []struct{ name, saved, edit, want string }{
+		{"edit wins", "2", "3", "3"},
+		{"invalid edit keeps saved", "2", "9", "2"},
+		{"both invalid", "", "x", "1"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			block := model.Block{Attributes: map[string]string{mode.ClimaxesKey: c.saved}}
+			got := MergedAttrs(block, m, map[string]string{mode.ClimaxesKey: c.edit})
+			if got[mode.ClimaxesKey] != c.want {
+				t.Errorf("climaxes = %q, want %q", got[mode.ClimaxesKey], c.want)
+			}
+		})
+	}
+}
+
+func TestPrepareRendersClimaxes(t *testing.T) {
+	doc, block := testDocBlock()
+	block.Mode = "brainstorm"
+	st := newFakeStore()
+	run, err := testService(t, st, fakeGen{}).Prepare(context.Background(), doc, block,
+		map[string]string{"prompt": "a voyage", mode.ClimaxesKey: "2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(run.Prompt, "two-act") || !strings.Contains(run.Prompt, "Climax 2") {
+		t.Errorf("prompt does not reflect two climaxes:\n%s", run.Prompt)
+	}
+	if got := st.docAttrs[doc.ID][mode.ClimaxesKey]; got != "2" {
+		t.Errorf("document climaxes = %q, want 2", got)
+	}
+}
