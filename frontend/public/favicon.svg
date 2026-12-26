@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- An ear of grain made of cuneiform wedges: Nisaba, goddess of grain and writing. -->
+  <rect width="512" height="512" rx="112" fill="#2540E0"/>
+  <g fill="#FBFAF7" transform="translate(256 256) scale(1.08) translate(-256 -270)">
+    <path d="M0 0C-10 -50 -24 -88 -56 -124Q0 -104 56 -124C24 -88 10 -50 0 0Z" transform="translate(256 202) scale(1.12)"/>
+    <path d="M0 0C-10 -50 -24 -88 -56 -124Q0 -104 56 -124C24 -88 10 -50 0 0Z" transform="translate(280 318) scale(1 1) rotate(44) scale(1.06)"/>
+    <path d="M0 0C-10 -50 -24 -88 -56 -124Q0 -104 56 -124C24 -88 10 -50 0 0Z" transform="translate(232 318) scale(-1 1) rotate(44) scale(1.06)"/>
+    <path d="M0 0C-10 -50 -24 -88 -56 -124Q0 -104 56 -124C24 -88 10 -50 0 0Z" transform="translate(280 440) scale(1 1) rotate(44) scale(1.06)"/>
+    <path d="M0 0C-10 -50 -24 -88 -56 -124Q0 -104 56 -124C24 -88 10 -50 0 0Z" transform="translate(232 440) scale(-1 1) rotate(44) scale(1.06)"/>
+    <path d="M242 226H270L265 476H247Z"/>
+  </g>
+</svg>

@@ -17,7 +17,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(String(data.title ?? 'Nisaba'), {
       body: String(data.body ?? ''),
       icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      badge: '/badge-96.png',
       data: { url: String(data.url ?? '/') },
     }),
   )
