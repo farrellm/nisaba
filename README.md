@@ -122,8 +122,8 @@ The Reddit pages read and submit through old.reddit.com as a logged-in user, aut
 
 The deployed instance is a **systemd user unit**, `~/.config/systemd/user/nisaba.service`,
 bound to `127.0.0.1:8092` — loopback only, because the sole way in is the Tailscale proxy
-below. `tailscale funnel` publishes it on **port 443**, so it is reachable both on the
-tailnet and from the public internet at `https://<node>.<tailnet>.ts.net/` (`tailscale
+below. `tailscale funnel` publishes it on **port 8443**, so it is reachable both on the
+tailnet and from the public internet at `https://<node>.<tailnet>.ts.net:8443/` (`tailscale
 status` prints the node's name), with a real cert terminated by `tailscaled`.
 
 ```sh
